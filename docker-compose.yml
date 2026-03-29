@@ -1,0 +1,27 @@
+networks:
+  infra-net:
+    external: true
+
+services:
+    tuwunel:
+        image: jevolk/tuwunel@sha256:fd12e0f68202c7e19cf05fab64772c0b5a5d9755d361d53a383737a4fc660746
+        restart: unless-stopped
+        networks:
+          - infra-net
+        volumes:
+            - db:/var/lib/tuwunel
+            - ./tuwunel.toml:/etc/tuwunel.toml
+            - ./reg_token:/etc/tuwunel/.reg_token
+            - ./turn_secret:/etc/tuwunel/.turn_secret
+        environment:
+            TUWUNEL_CONFIG: /etc/tuwunel.toml
+    turn:
+        container_name: coturn-server
+        image: coturn/coturn@sha256:4241fb355b4332fd916e2034009f9388cf9a1bd152de91fa9d4347ddbeb62690
+        restart: unless-stopped
+        network_mode: "host"
+        volumes:
+        - ./coturn.conf:/etc/coturn/turnserver.conf
+
+volumes:
+    db:
